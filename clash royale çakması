@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Arena Legends</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>Arena Legends</h1>
+
+<div id="game">
+  <canvas id="arena" width="800" height="500"></canvas>
+</div>
+
+<div id="cards"></div>
+
+<div id="elixir-bar">
+  <div id="elixir-fill"></div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
+body{
+  background:#1e1e2f;
+  color:white;
+  text-align:center;
+  font-family:Arial;
+}
+
+#arena{
+  background:#3aa655;
+  border:5px solid white;
+}
+
+#cards{
+  margin-top:10px;
+}
+
+.card{
+  display:inline-block;
+  background:#444;
+  padding:10px;
+  margin:5px;
+  cursor:pointer;
+  border-radius:10px;
+}
+
+#elixir-bar{
+  width:400px;
+  height:20px;
+  background:#555;
+  margin:10px auto;
+}
+const canvas = document.getElementById("arena");
+const ctx = canvas.getContext("2d");
+
+let elixir = 5;
+let maxElixir = 10;
+
+let units = [];
+
+class Unit{
+  constructor(x,y,hp,damage,color,side){
+    this.x=x;
+    this.y=y;
+    this.hp=hp;
+    this.damage=damage;
+    this.color=color;
+    this.side=side;
+    this.speed=0.5;
+  }
+
+  update(){
+    if(this.side==="player"){
+      this.y -= this.speed;
+    }else{
+      this.y += this.speed;
+    }
+  }
+
+  draw(){
+    ctx.fillStyle=this.color;
+    ctx.fillRect(this.x,this.y,20,20);
+  }
+}
+
+function spawnPlayer(){
+  if(elixir>=3){
+    units.push(new Unit(390,450,100,10,"blue","player"));
+    elixir-=3;
+  }
+}
+
+function spawnBot(){
+  units.push(new Unit(390,30,100,10,"red","bot"));
+}
+
+setInterval(()=>{
+  if(elixir<maxElixir){
+    elixir+=0.1;
+  }
+  document.getElementById("elixir-fill").style.width=(elixir/maxElixir*100)+"%";
+},100);
+
+setInterval(()=>{
+  spawnBot();
+},3000);
+
+document.getElementById("cards").innerHTML=
+`<div class="card" onclick="spawnPlayer()">Savaşçı (3)</div>`;
+
+function gameLoop(){
+  ctx.clearRect(0,0,800,500);
+
+  units.forEach((u)=>{
+    u.update();
+    u.draw();
+  });
+
+  requestAnimationFrame(gameLoop);
+}
+
+gameLoop();
+
+#elixir-fill{
+  height:100%;
+  width:0%;
+  background:purple;
+}
